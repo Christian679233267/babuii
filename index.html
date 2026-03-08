@@ -1,0 +1,1897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Babungo Njangi Group - Delaware Branch</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Supabase SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
+        
+        .hidden-section { display: none !important; }
+        .hidden { display: none !important; }
+        .fade-in { animation: fadeIn 0.3s ease-in; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .loan-card {
+            border-left-width: 4px;
+            background: white;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .status-pending { background-color: #FEF3C7; color: #92400E; }
+        .status-approved { background-color: #DBEAFE; color: #1E40AF; }
+        .status-paid { background-color: #FEF3C7; color: #92400E; }
+        .status-payback { background-color: #FEE2E2; color: #991B1B; }
+        .status-completed { background-color: #D1FAE5; color: #065F46; }
+        .status-rejected { background-color: #FEE2E2; color: #991B1B; }
+        
+        .activity-item {
+            padding: 0.75rem;
+            border-left: 3px solid #F59E0B;
+            background-color: #F9FAFB;
+            margin-bottom: 0.5rem;
+            border-radius: 0 0.375rem 0.375rem 0;
+        }
+        
+        .transaction-row:hover { background-color: #F9FAFB; }
+        
+        .signature-pad {
+            border: 2px dashed #CBD5E1;
+            border-radius: 0.5rem;
+            height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #F8FAFC;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .signature-pad:hover { border-color: #F59E0B; background: #FFFBEB; }
+        .signature-pad.signed { border-color: #F59E0B; background: #FFFBEB; }
+        
+        .live-indicator {
+            display: inline-flex;
+            align-items: center;
+            font-size: 0.75rem;
+            color: #10B981;
+            animation: pulse 2s infinite;
+        }
+        
+        .sync-indicator {
+            display: inline-flex;
+            align-items: center;
+            font-size: 0.75rem;
+            margin-left: 1rem;
+        }
+        
+        .sync-indicator.syncing { color: #F59E0B; }
+        .sync-indicator.synced { color: #10B981; }
+        .sync-indicator.offline { color: #EF4444; }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .toghu-pattern {
+            background-image: 
+                repeating-linear-gradient(45deg, transparent, transparent 35px, rgba(245, 158, 11, 0.05) 35px, rgba(245, 158, 11, 0.05) 70px),
+                repeating-linear-gradient(-45deg, transparent, transparent 35px, rgba(220, 38, 38, 0.03) 35px, rgba(220, 38, 38, 0.03) 70px);
+        }
+
+        .rotation-queue {
+            display: flex;
+            overflow-x: auto;
+            gap: 1rem;
+            padding: 1rem;
+            background: linear-gradient(to right, #FEF3C7, #FDE68A);
+            border-radius: 1rem;
+            min-height: 120px;
+        }
+        
+        .queue-member {
+            flex-shrink: 0;
+            width: 140px;
+            background: white;
+            border-radius: 0.75rem;
+            padding: 1rem;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border: 2px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .queue-member.current {
+            border-color: #F59E0B;
+            background: #FFFBEB;
+            transform: scale(1.05);
+            box-shadow: 0 10px 15px -3px rgba(245, 158, 11, 0.3);
+        }
+        
+        .queue-member.completed { opacity: 0.6; background: #F3F4F6; }
+        
+        .queue-number {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #F59E0B;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin: 0 auto 0.5rem;
+        }
+        
+        .queue-member.completed .queue-number { background: #9CA3AF; }
+        
+        .benefit-countdown {
+            background: linear-gradient(135deg, #F59E0B, #D97706);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .rotation-progress {
+            height: 8px;
+            background: #E5E7EB;
+            border-radius: 9999px;
+            overflow: hidden;
+            margin-top: 1rem;
+        }
+        
+        .rotation-progress-bar {
+            height: 100%;
+            background: linear-gradient(to right, #F59E0B, #D97706);
+            transition: width 0.5s ease;
+        }
+
+        .savings-card {
+            background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
+            border: 2px solid #F59E0B;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .savings-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(245, 158, 11, 0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+        
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .balance-positive { color: #059669; }
+        .balance-negative { color: #DC2626; }
+        .balance-neutral { color: #6B7280; }
+
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white; }
+        }
+
+        button:not(:disabled):hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        
+        button:active:not(:disabled) { transform: translateY(0); }
+
+        .nav-active {
+            background-color: rgba(245, 158, 11, 0.2);
+            color: #F59E0B;
+            border-left-color: #F59E0B;
+        }
+        
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #F59E0B;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-right: 0.5rem;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <!-- Sync Status Bar -->
+    <div id="syncStatusBar" class="fixed top-0 left-0 right-0 bg-gray-900 text-white py-1 px-4 text-xs z-50 hidden">
+        <div class="flex justify-between items-center max-w-7xl mx-auto">
+            <span id="syncStatusText"><i class="fas fa-wifi mr-1"></i> Connecting...</span>
+            <span id="lastSyncTime">Last sync: Never</span>
+        </div>
+    </div>
+
+    <!-- PORTAL SELECTOR -->
+    <div id="portalSelector" class="fixed inset-0 bg-gradient-to-br from-gray-900 via-gray-800 to-red-900 flex items-center justify-center z-50 toghu-pattern">
+        <div class="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-2xl mx-4 border-t-4 border-amber-600">
+            <div class="text-center mb-8">
+                <div class="w-24 h-24 bg-gradient-to-br from-gray-800 to-amber-600 rounded-full flex items-center justify-center mx-auto mb-4 border-4 border-amber-500">
+                    <i class="fas fa-users text-white text-4xl"></i>
+                </div>
+                <h1 class="text-3xl font-bold text-gray-900">Babungo Njangi Group</h1>
+                <p class="text-gray-700 text-lg">Delaware Branch</p>
+                <p class="text-sm text-amber-700 mt-2 font-medium">Supabase Cloud Sync Enabled</p>
+                <div class="mt-2 flex justify-center space-x-2">
+                    <span class="w-3 h-3 rounded-full bg-gray-800"></span>
+                    <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+                    <span class="w-3 h-3 rounded-full bg-red-700"></span>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div onclick="showStaffLogin()" class="cursor-pointer bg-gradient-to-br from-gray-100 to-amber-50 rounded-xl p-6 border-2 border-amber-300 hover:border-amber-500 hover:shadow-lg transition group">
+                    <div class="flex items-center justify-between mb-4">
+                        <i class="fas fa-user-shield text-amber-700 text-3xl"></i>
+                        <i class="fas fa-arrow-right text-amber-400 group-hover:text-amber-700 transition"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-2">Staff Portal</h3>
+                    <p class="text-gray-700 text-sm">For Admin, Treasurer, and Secretary</p>
+                    <div class="mt-4 flex space-x-2">
+                        <span class="px-2 py-1 bg-red-100 text-red-800 rounded text-xs">Admin</span>
+                        <span class="px-2 py-1 bg-amber-100 text-amber-800 rounded text-xs">Treasurer</span>
+                        <span class="px-2 py-1 bg-gray-200 text-gray-800 rounded text-xs">Secretary</span>
+                    </div>
+                </div>
+
+                <div onclick="showMemberLogin()" class="cursor-pointer bg-gradient-to-br from-gray-100 to-red-50 rounded-xl p-6 border-2 border-red-300 hover:border-red-500 hover:shadow-lg transition group">
+                    <div class="flex items-center justify-between mb-4">
+                        <i class="fas fa-user text-red-700 text-3xl"></i>
+                        <i class="fas fa-arrow-right text-red-400 group-hover:text-red-700 transition"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-2">Member Portal</h3>
+                    <p class="text-gray-700 text-sm">For registered members</p>
+                    <div class="mt-4">
+                        <span class="px-2 py-1 bg-amber-100 text-amber-800 rounded text-xs">View-only access</span>
+                        <span class="live-indicator ml-2"><i class="fas fa-circle text-xs mr-1"></i> Live Updates</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-8 text-center text-sm text-gray-600">
+                <p><i class="fas fa-database mr-1"></i> Powered by Supabase PostgreSQL</p>
+                <p class="mt-1 text-xs text-gray-500">Default Admin: admin@babungo.org / admin123</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Supabase Config Modal -->
+    <div id="supabaseConfigModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-md mx-4 p-6">
+            <h3 class="text-xl font-bold mb-4">Supabase Configuration</h3>
+            <p class="text-sm text-gray-600 mb-4">Enter your Supabase credentials:</p>
+            <div class="space-y-3">
+                <input type="text" id="sbUrl" placeholder="Supabase URL (https://....supabase.co)" class="w-full px-4 py-2 border rounded-lg text-sm">
+                <input type="text" id="sbKey" placeholder="Anon/Public Key" class="w-full px-4 py-2 border rounded-lg text-sm">
+                <button onclick="saveSupabaseConfig()" class="w-full bg-amber-600 text-white py-2 rounded-lg hover:bg-amber-700">Connect</button>
+            </div>
+            <div class="mt-4 p-3 bg-gray-50 rounded text-xs text-gray-600">
+                <p>Get these from:</p>
+                <p class="font-mono mt-1">Supabase Dashboard > Settings > API</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- STAFF LOGIN -->
+    <div id="staffLogin" class="fixed inset-0 bg-gradient-to-br from-gray-900 via-gray-800 to-amber-900 flex items-center justify-center z-50 hidden-section toghu-pattern">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 p-6 relative border-t-4 border-amber-600">
+            <div class="text-center mb-6">
+                <button onclick="backToSelector()" class="absolute top-4 left-4 text-gray-500 hover:text-gray-800 transition">
+                    <i class="fas fa-arrow-left text-xl"></i>
+                </button>
+                <div class="w-20 h-20 bg-gradient-to-br from-gray-800 to-amber-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-user-shield text-white text-3xl"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-900">Staff Portal</h2>
+                <p class="text-gray-700">Sign in with email</p>
+            </div>
+            <form id="staffLoginForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-800 mb-1">Email</label>
+                    <input type="email" id="staffEmail" class="w-full px-4 py-2 border border-amber-300 rounded-lg focus:ring-2 focus:ring-amber-500" placeholder="admin@babungo.org" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-800 mb-1">Password</label>
+                    <input type="password" id="staffPassword" class="w-full px-4 py-2 border border-amber-300 rounded-lg focus:ring-2 focus:ring-amber-500" required>
+                </div>
+                <div id="staffLoginError" class="text-red-600 text-sm hidden"></div>
+                <button type="submit" class="w-full bg-gradient-to-r from-gray-800 to-amber-700 text-white py-2 rounded-lg hover:from-gray-900 hover:to-amber-800 transition font-semibold shadow-md">
+                    <span id="staffLoginBtnText">Sign In</span>
+                </button>
+            </form>
+            <div class="mt-4 text-center">
+                <button onclick="backToSelector()" class="text-amber-700 hover:text-amber-900 text-sm font-medium">← Back</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MEMBER LOGIN -->
+    <div id="memberLogin" class="fixed inset-0 bg-gradient-to-br from-gray-900 via-gray-800 to-red-900 flex items-center justify-center z-50 hidden-section toghu-pattern">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 p-6 relative border-t-4 border-red-600">
+            <div class="text-center mb-6">
+                <button onclick="backToSelector()" class="absolute top-4 left-4 text-gray-500 hover:text-gray-800 transition">
+                    <i class="fas fa-arrow-left text-xl"></i>
+                </button>
+                <div class="w-20 h-20 bg-gradient-to-br from-gray-800 to-red-700 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-user text-white text-3xl"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-900">Member Portal</h2>
+            </div>
+            <form id="memberLoginForm" class="space-y-4">
+                <input type="email" id="memberLoginEmail" placeholder="Email" class="w-full px-4 py-2 border border-red-300 rounded-lg" required>
+                <input type="password" id="memberLoginPassword" placeholder="Password" class="w-full px-4 py-2 border border-red-300 rounded-lg" required>
+                <div id="memberLoginError" class="text-red-600 text-sm hidden"></div>
+                <button type="submit" class="w-full bg-gradient-to-r from-gray-800 to-red-700 text-white py-2 rounded-lg">Sign In</button>
+            </form>
+            <div class="mt-4 text-center">
+                <button onclick="backToSelector()" class="text-red-700 hover:text-red-900 text-sm font-medium">← Back</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- STAFF DASHBOARD -->
+    <div id="staffDashboard" class="hidden-section">
+        <header class="bg-gradient-to-r from-gray-900 via-gray-800 to-amber-800 text-white shadow-lg fixed w-full z-40 border-b-4 border-amber-600">
+            <div class="flex items-center justify-between px-6 py-4">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-amber-600 rounded-full flex items-center justify-center">
+                        <i class="fas fa-users text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-lg">Babungo Njangi Group</h1>
+                        <p class="text-xs text-amber-300">Staff Portal - <span id="staffRoleDisplay">Admin</span></p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="sync-indicator synced" id="syncStatus">
+                        <i class="fas fa-check-circle mr-1"></i> Synced
+                    </div>
+                    <span id="staffNameDisplay" class="hidden md:inline font-medium text-amber-100"></span>
+                    <button onclick="logout()" class="hover:bg-gray-800 px-3 py-1 rounded transition border border-amber-500">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <div class="flex h-screen pt-16">
+            <aside class="w-64 bg-gray-900 shadow-lg fixed h-full overflow-y-auto z-30 border-r border-amber-700">
+                <nav class="p-4 space-y-2">
+                    <button onclick="showStaffSection('staffOverview', this)" class="staff-nav w-full text-left px-4 py-3 rounded-lg hover:bg-amber-900/30 text-gray-300 hover:text-amber-400 transition flex items-center space-x-3 nav-active">
+                        <i class="fas fa-tachometer-alt w-5"></i><span>Overview</span>
+                    </button>
+                    <button onclick="showStaffSection('staffMembers', this)" class="staff-nav w-full text-left px-4 py-3 rounded-lg hover:bg-amber-900/30 text-gray-300 hover:text-amber-400 transition flex items-center space-x-3">
+                        <i class="fas fa-users w-5"></i><span>Members</span>
+                    </button>
+                    <button onclick="showStaffSection('staffRotations', this)" class="staff-nav w-full text-left px-4 py-3 rounded-lg hover:bg-amber-900/30 text-gray-300 hover:text-amber-400 transition flex items-center space-x-3">
+                        <i class="fas fa-sync-alt w-5"></i><span>Rotations</span>
+                    </button>
+                    <button onclick="showStaffSection('staffLoans', this)" class="staff-nav w-full text-left px-4 py-3 rounded-lg hover:bg-amber-900/30 text-gray-300 hover:text-amber-400 transition flex items-center space-x-3">
+                        <i class="fas fa-hand-holding-usd w-5"></i><span>Loans</span>
+                    </button>
+                    <button onclick="showStaffSection('staffSettings', this)" class="staff-nav w-full text-left px-4 py-3 rounded-lg hover:bg-amber-900/30 text-gray-300 hover:text-amber-400 transition flex items-center space-x-3 admin-only">
+                        <i class="fas fa-cog w-5"></i><span>Settings</span>
+                    </button>
+                </nav>
+            </aside>
+
+            <main class="flex-1 ml-64 p-6 overflow-y-auto bg-gray-50">
+                <!-- Overview -->
+                <section id="staffOverview" class="staff-section fade-in">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-6">Dashboard Overview</h2>
+                    
+                    <div class="bg-gradient-to-r from-amber-600 to-amber-700 rounded-xl shadow-lg p-6 mb-6 text-white">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-xl font-bold"><i class="fas fa-balance-scale mr-2"></i>Financial Balance</h3>
+                            <span class="text-amber-100 text-sm live-indicator"><i class="fas fa-circle text-xs mr-1"></i> Live</span>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                            <div class="bg-white/20 rounded-lg p-4 backdrop-blur">
+                                <p class="text-amber-100 text-sm">Total Cash In</p>
+                                <p class="text-2xl font-bold" id="overviewTotalIn">$0.00</p>
+                            </div>
+                            <div class="bg-white/20 rounded-lg p-4 backdrop-blur">
+                                <p class="text-amber-100 text-sm">Total Cash Out</p>
+                                <p class="text-2xl font-bold" id="overviewTotalOut">$0.00</p>
+                            </div>
+                            <div class="bg-white/20 rounded-lg p-4 backdrop-blur">
+                                <p class="text-amber-100 text-sm">Net Balance</p>
+                                <p class="text-2xl font-bold" id="overviewNetBalance">$0.00</p>
+                            </div>
+                            <div class="bg-white/20 rounded-lg p-4 backdrop-blur">
+                                <p class="text-amber-100 text-sm">Active Loans</p>
+                                <p class="text-2xl font-bold" id="overviewActiveLoans">0</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                        <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-amber-500">
+                            <p class="text-gray-600 text-sm">Total Members</p>
+                            <p class="text-2xl font-bold text-gray-900" id="overviewMembers">0</p>
+                        </div>
+                        <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-amber-600">
+                            <p class="text-gray-600 text-sm">Monthly Contribution</p>
+                            <p class="text-2xl font-bold text-amber-700" id="overviewMonthlyContrib">$0</p>
+                        </div>
+                        <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-red-600">
+                            <p class="text-gray-600 text-sm">Pending Approvals</p>
+                            <p class="text-2xl font-bold text-red-700" id="overviewPending">0</p>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl shadow-md p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Real-Time Activity Stream</h3>
+                        <div id="overviewActivity" class="space-y-3 max-h-96 overflow-y-auto"></div>
+                    </div>
+                </section>
+
+                <!-- Members -->
+                <section id="staffMembers" class="staff-section hidden-section fade-in">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-2xl font-bold text-gray-900">Members Management</h2>
+                        <button onclick="openModal('addMemberModal')" class="bg-gradient-to-r from-gray-800 to-amber-700 text-white px-4 py-2 rounded-lg hover:from-gray-900 hover:to-amber-800 shadow-md transition admin-only">
+                            <i class="fas fa-plus mr-2"></i>Add Member
+                        </button>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                        <table class="w-full">
+                            <thead class="bg-gray-100">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase">Name</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase">Email</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase">Role</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase">Status</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="membersTable" class="divide-y divide-gray-200"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Rotations -->
+                <section id="staffRotations" class="staff-section hidden-section fade-in">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-2xl font-bold text-gray-900">Rotation Cycles</h2>
+                        <button onclick="openCreateRotationModal()" class="bg-gradient-to-r from-amber-600 to-amber-700 text-white px-4 py-2 rounded-lg hover:from-amber-700 hover:to-amber-800 shadow-md transition admin-only">
+                            <i class="fas fa-plus mr-2"></i>Create Rotation
+                        </button>
+                    </div>
+                    <div id="activeRotationsContainer" class="space-y-6"></div>
+                </section>
+
+                <!-- Loans -->
+                <section id="staffLoans" class="staff-section hidden-section fade-in">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-6">Loan Management</h2>
+                    <div id="loansContainer" class="space-y-4"></div>
+                </section>
+
+                <!-- Settings -->
+                <section id="staffSettings" class="staff-section hidden-section fade-in">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-6">System Settings</h2>
+                    <div class="bg-white rounded-xl shadow-md p-6 max-w-2xl">
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-800 mb-1">Monthly Contribution Amount ($)</label>
+                                <input type="number" id="settingMonthlyContrib" class="w-full px-4 py-2 border rounded-lg" value="100">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-800 mb-1">Interest Rate (%)</label>
+                                <input type="number" id="settingInterestRate" class="w-full px-4 py-2 border rounded-lg" value="12">
+                            </div>
+                            <button onclick="saveSettings()" class="w-full bg-amber-600 text-white py-2 rounded-lg hover:bg-amber-700">Save Settings</button>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- MEMBER DASHBOARD -->
+    <div id="memberDashboard" class="hidden-section">
+        <header class="bg-gradient-to-r from-gray-900 via-gray-800 to-red-800 text-white shadow-lg fixed w-full z-40 border-b-4 border-red-600">
+            <div class="flex items-center justify-between px-6 py-4">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-red-600 rounded-full flex items-center justify-center">
+                        <i class="fas fa-users text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-lg">Babungo Njangi Group</h1>
+                        <p class="text-xs text-red-300">Member Portal</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="sync-indicator synced" id="memberSyncStatus">
+                        <i class="fas fa-check-circle mr-1"></i> Synced
+                    </div>
+                    <span id="memberNameDisplay" class="hidden md:inline font-medium text-amber-100"></span>
+                    <button onclick="logout()" class="hover:bg-gray-800 px-3 py-1 rounded transition border border-red-500">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="pt-20 p-6 max-w-6xl mx-auto bg-gray-50 min-h-screen">
+            <div class="bg-gradient-to-r from-gray-800 to-amber-700 rounded-xl shadow-lg p-6 mb-6 text-white border-l-4 border-amber-500">
+                <h2 class="text-2xl font-bold mb-2">Welcome, <span id="memberWelcomeName">Member</span>!</h2>
+                <p class="text-amber-100">Your data syncs automatically across all your devices via Supabase.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-amber-500">
+                    <p class="text-gray-600 text-sm">My Contributions</p>
+                    <p class="text-2xl font-bold text-amber-700" id="memberContribTotal">$0</p>
+                </div>
+                <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-red-600">
+                    <p class="text-gray-600 text-sm">Active Loans</p>
+                    <p class="text-2xl font-bold text-red-700" id="memberActiveLoans">0</p>
+                </div>
+                <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-blue-600">
+                    <p class="text-gray-600 text-sm">Total Balance</p>
+                    <p class="text-2xl font-bold text-blue-700" id="memberBalance">$0</p>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Request New Loan</h3>
+                <form id="requestLoanForm" class="space-y-4 max-w-md">
+                    <input type="number" id="loanAmount" placeholder="Amount ($)" class="w-full px-4 py-2 border rounded-lg" required>
+                    <select id="loanPurpose" class="w-full px-4 py-2 border rounded-lg">
+                        <option value="Business">Business</option>
+                        <option value="Education">Education</option>
+                        <option value="Medical">Medical</option>
+                        <option value="Other">Other</option>
+                    </select>
+                    <button type="submit" class="w-full bg-gradient-to-r from-gray-800 to-amber-700 text-white py-2 rounded-lg">Submit Request</button>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Member Modal -->
+    <div id="addMemberModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-md mx-4 p-6">
+            <h3 class="text-xl font-bold mb-4">Add New Member</h3>
+            <form id="addMemberForm" class="space-y-4">
+                <input type="text" id="newMemberName" placeholder="Full Name" class="w-full px-4 py-2 border rounded-lg" required>
+                <input type="email" id="newMemberEmail" placeholder="Email" class="w-full px-4 py-2 border rounded-lg" required>
+                <input type="password" id="newMemberPassword" placeholder="Password" class="w-full px-4 py-2 border rounded-lg" required>
+                <select id="newMemberRole" class="w-full px-4 py-2 border rounded-lg">
+                    <option value="member">Member</option>
+                    <option value="treasurer">Treasurer</option>
+                    <option value="secretary">Secretary</option>
+                    <option value="admin">Admin</option>
+                </select>
+                <button type="submit" class="w-full bg-amber-600 text-white py-2 rounded-lg hover:bg-amber-700">Create Member</button>
+            </form>
+            <button onclick="closeModal('addMemberModal')" class="mt-4 text-gray-600 w-full">Cancel</button>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // SUPABASE CONFIGURATION
+        // ==========================================
+        
+        let supabase;
+        let realtimeChannels = [];
+        
+        // Default empty config - user must enter their own
+        let supabaseUrl = localStorage.getItem('sb_url') || '';
+        let supabaseKey = localStorage.getItem('sb_key') || '';
+
+        function initSupabase() {
+            if (!supabaseUrl || !supabaseKey) {
+                document.getElementById('supabaseConfigModal').classList.remove('hidden');
+                return false;
+            }
+            
+            try {
+                supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
+                setupRealtime();
+                checkSession();
+                return true;
+            } catch (e) {
+                console.error('Supabase init error:', e);
+                alert('Error connecting to Supabase');
+                return false;
+            }
+        }
+
+        function saveSupabaseConfig() {
+            const url = document.getElementById('sbUrl').value;
+            const key = document.getElementById('sbKey').value;
+            
+            if (!url || !key) {
+                alert('Please enter both values');
+                return;
+            }
+            
+            localStorage.setItem('sb_url', url);
+            localStorage.setItem('sb_key', key);
+            location.reload();
+        }
+
+        // ==========================================
+        // DATA MANAGEMENT (SUPABASE)
+        // ==========================================
+
+        const DB = {
+            async getUsers() {
+                const { data, error } = await supabase.from('users').select('*');
+                if (error) throw error;
+                return data || [];
+            },
+            
+            async getLoans() {
+                const { data, error } = await supabase.from('loans').select('*').order('created_at', { ascending: false });
+                if (error) throw error;
+                return data || [];
+            },
+            
+            async getContributions() {
+                const { data, error } = await supabase.from('contributions').select('*');
+                if (error) throw error;
+                return data || [];
+            },
+            
+            async getSettings() {
+                const { data, error } = await supabase.from('settings').select('*').single();
+                if (error) return { monthly_contribution: 100, interest_rate: 12 };
+                return data || {};
+            },
+            
+            async addUser(userData) {
+                // First create auth user
+                const { data: authData, error: authError } = await supabase.auth.signUp({
+                    email: userData.email,
+                    password: userData.password,
+                });
+                
+                if (authError) throw authError;
+                
+                // Then add to users table
+                const { data, error } = await supabase.from('users').insert([{
+                    id: authData.user.id,
+                    email: userData.email,
+                    name: userData.name,
+                    role: userData.role,
+                    status: 'active'
+                }]);
+                
+                if (error) throw error;
+                return data;
+            },
+            
+            async addLoan(loanData) {
+                const { data, error } = await supabase.from('loans').insert([loanData]);
+                if (error) throw error;
+                return data;
+            },
+            
+            async updateLoan(id, updates) {
+                const { data, error } = await supabase.from('loans').update(updates).eq('id', id);
+                if (error) throw error;
+                return data;
+            },
+            
+            async updateSettings(updates) {
+                const { data, error } = await supabase.from('settings').update(updates).eq('id', 1);
+                if (error) throw error;
+                return data;
+            },
+            
+            subscribeToTable(table, callback) {
+                const channel = supabase.channel(`${table}-changes`)
+                    .on('postgres_changes', 
+                        { event: '*', schema: 'public', table: table }, 
+                        payload => {
+                            console.log(`${table} change:`, payload);
+                            callback(payload);
+                        }
+                    )
+                    .subscribe();
+                
+                realtimeChannels.push(channel);
+                return channel;
+            }
+        };
+
+        // ==========================================
+        // STATE & UI MANAGEMENT
+        // ==========================================
+
+        let currentUser = null;
+        let currentUserData = null;
+        let appSettings = {};
+
+        function setupRealtime() {
+            // Subscribe to all important tables
+            DB.subscribeToTable('loans', () => {
+                if (currentUser) loadLoans();
+            });
+            
+            DB.subscribeToTable('contributions', () => {
+                if (currentUser) updateFinancials();
+            });
+            
+            DB.subscribeToTable('users', () => {
+                if (currentUser) loadMembers();
+            });
+        }
+
+        async function checkSession() {
+            const { data: { session } } = await supabase.auth.getSession();
+            if (session) {
+                await loadUserData(session.user.id);
+            }
+        }
+
+        async function loadUserData(userId) {
+            const { data, error } = await supabase.from('users').select('*').eq('id', userId).single();
+            if (data) {
+                currentUser = { id: userId };
+                currentUserData = data;
+                
+                if (data.role === 'member') {
+                    showMemberDashboard();
+                } else {
+                    showStaffDashboard();
+                }
+            }
+        }
+
+        function updateSyncStatus(status) {
+            const indicators = document.querySelectorAll('.sync-indicator');
+            indicators.forEach(ind => {
+                ind.className = 'sync-indicator ' + status;
+                if (status === 'syncing') {
+                    ind.innerHTML = '<div class="spinner"></div> Syncing...';
+                } else if (status === 'synced') {
+                    ind.innerHTML = '<i class="fas fa-check-circle mr-1"></i> Synced';
+                } else if (status === 'offline') {
+                    ind.innerHTML = '<i class="fas fa-wifi-slash mr-1"></i> Offline';
+                }
+            });
+        }
+
+        // ==========================================
+        // NAVIGATION
+        // ==========================================
+
+        function showStaffLogin() {
+            hide('portalSelector');
+            show('staffLogin');
+        }
+
+        function showMemberLogin() {
+            hide('portalSelector');
+            show('memberLogin');
+        }
+
+        function backToSelector() {
+            hide('staffLogin');
+            hide('memberLogin');
+            hide('staffDashboard');
+            hide('memberDashboard');
+            show('portalSelector');
+            realtimeChannels.forEach(ch => supabase.removeChannel(ch));
+            realtimeChannels = [];
+        }
+
+        function showStaffDashboard() {
+            hide('staffLogin');
+            hide('portalSelector');
+            show('staffDashboard');
+            document.getElementById('staffNameDisplay').textContent = currentUserData.name;
+            document.getElementById('staffRoleDisplay').textContent = currentUserData.role;
+            loadOverview();
+            applyPermissions();
+        }
+
+        function showMemberDashboard() {
+            hide('memberLogin');
+            hide('portalSelector');
+            show('memberDashboard');
+            document.getElementById('memberWelcomeName').textContent = currentUserData.name;
+            document.getElementById('memberNameDisplay').textContent = currentUserData.name;
+            loadMemberData();
+        }
+
+        async function logout() {
+            await supabase.auth.signOut();
+            backToSelector();
+        }
+
+        function showStaffSection(sectionId, btn) {
+            document.querySelectorAll('.staff-section').forEach(s => s.classList.add('hidden-section'));
+            document.getElementById(sectionId).classList.remove('hidden-section');
+            
+            document.querySelectorAll('.staff-nav').forEach(n => n.classList.remove('nav-active'));
+            if (btn) btn.classList.add('nav-active');
+            
+            switch(sectionId) {
+                case 'staffOverview': loadOverview(); break;
+                case 'staffMembers': loadMembers(); break;
+                case 'staffRotations': loadRotations(); break;
+                case 'staffLoans': loadLoans(); break;
+            }
+        }
+
+        // ==========================================
+        // DATA LOADING
+        // ==========================================
+
+        async function loadOverview() {
+            try {
+                const [users, loans, contributions, settings] = await Promise.all([
+                    DB.getUsers(),
+                    DB.getLoans(),
+                    DB.getContributions(),
+                    DB.getSettings()
+                ]);
+                
+                appSettings = settings;
+                
+                const members = users.filter(u => u.role === 'member');
+                const pendingLoans = loans.filter(l => l.status === 'pending');
+                const totalIn = contributions.reduce((sum, c) => sum + (c.amount || 0), 0);
+                const totalOut = loans.filter(l => l.status === 'approved').reduce((sum, l) => sum + (l.amount || 0), 0);
+                
+                document.getElementById('overviewMembers').textContent = members.length;
+                document.getElementById('overviewMonthlyContrib').textContent = formatCurrency(settings.monthly_contribution || 100);
+                document.getElementById('overviewPending').textContent = pendingLoans.length;
+                document.getElementById('overviewTotalIn').textContent = formatCurrency(totalIn);
+                document.getElementById('overviewTotalOut').textContent = formatCurrency(totalOut);
+                document.getElementById('overviewNetBalance').textContent = formatCurrency(totalIn - totalOut);
+                document.getElementById('overviewActiveLoans').textContent = loans.filter(l => l.status === 'approved').length;
+                
+                // Activity
+                const activityDiv = document.getElementById('overviewActivity');
+                activityDiv.innerHTML = loans.slice(0, 5).map(l => `
+                    <div class="activity-item">
+                        <div class="flex justify-between">
+                            <span class="font-medium">Loan ${l.status}</span>
+                            <span class="text-sm text-gray-600">${formatCurrency(l.amount)}</span>
+                        </div>
+                        <p class="text-xs text-gray-500">${new Date(l.created_at).toLocaleDateString()}</p>
+                    </div>
+                `).join('');
+                
+            } catch (e) {
+                console.error('Load overview error:', e);
+            }
+        }
+
+        async function loadMembers() {
+            const users = await DB.getUsers();
+            const tbody = document.getElementById('membersTable');
+            
+            tbody.innerHTML = users.map(u => `
+                <tr>
+                    <td class="px-6 py-4 font-medium">${u.name}</td>
+                    <td class="px-6 py-4">${u.email}</td>
+                    <td class="px-6 py-4"><span class="px-2 py-1 rounded text-xs bg-gray-100">${u.role}</span></td>
+                    <td class="px-6 py-4">
+                        <span class="px-2 py-1 rounded text-xs ${u.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
+                            ${u.status}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4">
+                        <button onclick="viewMember('${u.id}')" class="text-blue-600 hover:text-blue-800">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function loadLoans() {
+            const loans = await DB.getLoans();
+            const users = await DB.getUsers();
+            const container = document.getElementById('loansContainer');
+            
+            container.innerHTML = loans.map(loan => {
+                const member = users.find(u => u.id === loan.member_id);
+                return `
+                    <div class="loan-card border-l-amber-500">
+                        <div class="flex justify-between mb-2">
+                            <h4 class="font-bold">${member?.name || 'Unknown'}</h4>
+                            <span class="status-badge status-${loan.status}">${loan.status}</span>
+                        </div>
+                        <p class="text-2xl font-bold text-amber-700">${formatCurrency(loan.amount)}</p>
+                        <div class="mt-3 flex space-x-2">
+                            ${loan.status === 'pending' && currentUserData.role === 'admin' ? `
+                                <button onclick="approveLoan('${loan.id}')" class="bg-green-600 text-white px-3 py-1 rounded text-sm">Approve</button>
+                                <button onclick="rejectLoan('${loan.id}')" class="bg-red-600 text-white px-3 py-1 rounded text-sm">Reject</button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function loadMemberData() {
+            const [loans, contributions] = await Promise.all([
+                DB.getLoans(),
+                DB.getContributions()
+            ]);
+            
+            const myLoans = loans.filter(l => l.member_id === currentUser.id);
+            const myContribs = contributions.filter(c => c.member_id === currentUser.id);
+            
+            document.getElementById('memberActiveLoans').textContent = myLoans.filter(l => l.status === 'approved').length;
+            document.getElementById('memberContribTotal').textContent = formatCurrency(myContribs.reduce((sum, c) => sum + (c.amount || 0), 0));
+            
+            const totalBalance = myContribs.reduce((sum, c) => sum + (c.amount || 0), 0) - 
+                                myLoans.filter(l => l.status === 'approved').reduce((sum, l) => sum + (l.amount || 0), 0);
+            document.getElementById('memberBalance').textContent = formatCurrency(totalBalance);
+        }
+
+        // ==========================================
+        // ACTIONS
+        // ==========================================
+
+        document.getElementById('staffLoginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('staffEmail').value;
+            const password = document.getElementById('staffPassword').value;
+            
+            const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+            if (error) {
+                document.getElementById('staffLoginError').textContent = error.message;
+                document.getElementById('staffLoginError').classList.remove('hidden');
+            } else {
+                await loadUserData(data.user.id);
+            }
+        });
+
+        document.getElementById('memberLoginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('memberLoginEmail').value;
+            const password = document.getElementById('memberLoginPassword').value;
+            
+            const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+            if (error) {
+                document.getElementById('memberLoginError').textContent = error.message;
+                document.getElementById('memberLoginError').classList.remove('hidden');
+            }
+        });
+
+        document.getElementById('addMemberForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const userData = {
+                name: document.getElementById('newMemberName').value,
+                email: document.getElementById('newMemberEmail').value,
+                password: document.getElementById('newMemberPassword').value,
+                role: document.getElementById('newMemberRole').value
+            };
+            
+            try {
+                await DB.addUser(userData);
+                closeModal('addMemberModal');
+                e.target.reset();
+                loadMembers();
+                alert('Member created!');
+            } catch (err) {
+                alert('Error: ' + err.message);
+            }
+        });
+
+        document.getElementById('requestLoanForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const loanData = {
+                member_id: currentUser.id,
+                amount: parseFloat(document.getElementById('loanAmount').value),
+                purpose: document.getElementById('loanPurpose').value,
+                status: 'pending'
+            };
+            
+            try {
+                await DB.addLoan(loanData);
+                e.target.reset();
+                alert('Loan requested!');
+                loadMemberData();
+            } catch (err) {
+                alert('Error: ' + err.message);
+            }
+        });
+
+        window.approveLoan = async (loanId) => {
+            await DB.updateLoan(loanId, { status: 'approved' });
+            loadLoans();
+        };
+
+        window.rejectLoan = async (loanId) => {
+            await DB.updateLoan(loanId, { status: 'rejected' });
+            loadLoans();
+        };
+
+        window.saveSettings = async () => {
+            const updates = {
+                monthly_contribution: parseFloat(document.getElementById('settingMonthlyContrib').value),
+                interest_rate: parseFloat(document.getElementById('settingInterestRate').value)
+            };
+            await DB.updateSettings(updates);
+            alert('Settings saved!');
+        };
+
+        // ==========================================
+        // UTILITIES
+        // ==========================================
+
+        function show(id) { document.getElementById(id).classList.remove('hidden-section'); }
+        function hide(id) { document.getElementById(id).classList.add('hidden-section'); }
+        function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+        
+        function formatCurrency(amount) {
+            const symbol = appSettings.currency_symbol || '$';
+            return symbol + (amount || 0).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
+        }
+
+        function applyPermissions() {
+            const role = currentUserData?.role;
+            if (role !== 'admin') {
+                document.querySelectorAll('.admin-only').forEach(el => el.classList.add('hidden'));
+            }
+        }
+
+        window.openCreateRotationModal = () => alert('Rotation modal would open');
+        window.viewMember = (id) => alert('View member: ' + id);
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', () => {
+            if (initSupabase()) {
+                console.log('Supabase initialized');<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Babungo Njangi Group - Delaware Branch</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
+        
+        .hidden-section { display: none !important; }
+        .hidden { display: none !important; }
+        .fade-in { animation: fadeIn 0.3s ease-in; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .loan-card {
+            border-left-width: 4px;
+            background: white;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .status-pending { background-color: #FEF3C7; color: #92400E; }
+        .status-approved { background-color: #DBEAFE; color: #1E40AF; }
+        .status-paid { background-color: #FEF3C7; color: #92400E; }
+        .status-payback { background-color: #FEE2E2; color: #991B1B; }
+        .status-completed { background-color: #D1FAE5; color: #065F46; }
+        .status-rejected { background-color: #FEE2E2; color: #991B1B; }
+        .status-pending-confirmation { background-color: #FEF3C7; color: #92400E; border: 2px dashed #F59E0B; }
+        
+        .activity-item {
+            padding: 0.75rem;
+            border-left: 3px solid #F59E0B;
+            background-color: #F9FAFB;
+            margin-bottom: 0.5rem;
+            border-radius: 0 0.375rem 0.375rem 0;
+        }
+        
+        .transaction-row:hover { background-color: #F9FAFB; }
+        
+        .signature-pad {
+            border: 2px dashed #CBD5E1;
+            border-radius: 0.5rem;
+            height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #F8FAFC;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .signature-pad:hover { border-color: #F59E0B; background: #FFFBEB; }
+        .signature-pad.signed { border-color: #F59E0B; background: #FFFBEB; }
+        
+        .payment-timeline {
+            position: relative;
+            padding-left: 2rem;
+        }
+        
+        .payment-timeline::before {
+            content: '';
+            position: absolute;
+            left: 0.5rem;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #E5E7EB;
+        }
+        
+        .payment-item {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+        
+        .payment-item::before {
+            content: '';
+            position: absolute;
+            left: -1.75rem;
+            top: 0.25rem;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #F59E0B;
+            border: 2px solid white;
+            box-shadow: 0 0 0 2px #F59E0B;
+        }
+        
+        .payment-item.pending::before {
+            background: #DC2626;
+            box-shadow: 0 0 0 2px #DC2626;
+        }
+        
+        .signature-display {
+            font-family: 'Brush Script MT', cursive;
+            font-size: 1.5rem;
+            color: #B45309;
+        }
+        
+        .live-indicator {
+            display: inline-flex;
+            align-items: center;
+            font-size: 0.75rem;
+            color: #F59E0B;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .toghu-pattern {
+            background-image: 
+                repeating-linear-gradient(45deg, transparent, transparent 35px, rgba(245, 158, 11, 0.05) 35px, rgba(245, 158, 11, 0.05) 70px),
+                repeating-linear-gradient(-45deg, transparent, transparent 35px, rgba(220, 38, 38, 0.03) 35px, rgba(220, 38, 38, 0.03) 70px);
+        }
+
+        .rotation-queue {
+            display: flex;
+            overflow-x: auto;
+            gap: 1rem;
+            padding: 1rem;
+            background: linear-gradient(to right, #FEF3C7, #FDE68A);
+            border-radius: 1rem;
+            min-height: 120px;
+        }
+        
+        .queue-member {
+            flex-shrink: 0;
+            width: 140px;
+            background: white;
+            border-radius: 0.75rem;
+            padding: 1rem;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border: 2px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .queue-member.current {
+            border-color: #F59E0B;
+            background: #FFFBEB;
+            transform: scale(1.05);
+            box-shadow: 0 10px 15px -3px rgba(245, 158, 11, 0.3);
+        }
+        
+        .queue-member.completed {
+            opacity: 0.6;
+            background: #F3F4F6;
+        }
+        
+        .queue-number {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #F59E0B;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin: 0 auto 0.5rem;
+        }
+        
+        .queue-member.completed .queue-number {
+            background: #9CA3AF;
+        }
+        
+        .benefit-countdown {
+            background: linear-gradient(135deg, #F59E0B, #D97706);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .rotation-progress {
+            height: 8px;
+            background: #E5E7EB;
+            border-radius: 9999px;
+            overflow: hidden;
+            margin-top: 1rem;
+        }
+        
+        .rotation-progress-bar {
+            height: 100%;
+            background: linear-gradient(to right, #F59E0B, #D97706);
+            transition: width 0.5s ease;
+        }
+
+        .savings-card {
+            background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
+            border: 2px solid #F59E0B;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .savings-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(245, 158, 11, 0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+        
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .balance-positive { color: #059669; }
+        .balance-negative { color: #DC2626; }
+        .balance-neutral { color: #6B7280; }
+
+        .pending-confirmation {
+            background: repeating-linear-gradient(
+                45deg,
+                #FEF3C7,
+                #FEF3C7 10px,
+                #FDE68A 10px,
+                #FDE68A 20px
+            );
+            border: 2px dashed #F59E0B;
+        }
+
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white; }
+        }
+
+        button:not(:disabled):hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        
+        button:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .nav-active {
+            background-color: rgba(245, 158, 11, 0.2);
+            color: #F59E0B;
+            border-left-color: #F59E0B;
+        }
+
+        /* Loading spinner */
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #F59E0B;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <!-- Configuration: Update these values from your Supabase project -->
+    <script>
+        // ==========================================
+        // SUPABASE CONFIGURATION - UPDATE THESE
+        // ==========================================
+        const SUPABASE_URL = 'https://your-project-id.supabase.co';
+        const SUPABASE_KEY = 'your-anon-key-here';
+        
+        // Initialize Supabase
+        const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    </script>
+
+    <!-- PORTAL SELECTOR (Initial Screen) -->
+    <div id="portalSelector" class="fixed inset-0 bg-gradient-to-br from-gray-900 via-gray-800 to-red-900 flex items-center justify-center z-50 toghu-pattern">
+        <div class="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-2xl mx-4 border-t-4 border-amber-600">
+            <div class="text-center mb-8">
+                <div class="w-24 h-24 bg-gradient-to-br from-gray-800 to-amber-600 rounded-full flex items-center justify-center mx-auto mb-4 border-4 border-amber-500">
+                    <i class="fas fa-users text-white text-4xl"></i>
+                </div>
+                <h1 class="text-3xl font-bold text-gray-900">Babungo Njangi Group</h1>
+                <p class="text-gray-700 text-lg">Delaware Branch</p>
+                <p class="text-sm text-amber-700 mt-2 font-medium">Rotating Savings Association Management System</p>
+                <div class="mt-2 flex justify-center space-x-2">
+                    <span class="w-3 h-3 rounded-full bg-gray-800"></span>
+                    <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+                    <span class="w-3 h-3 rounded-full bg-red-700"></span>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Staff Portal Card -->
+                <div onclick="showStaffLogin()" class="cursor-pointer bg-gradient-to-br from-gray-100 to-amber-50 rounded-xl p-6 border-2 border-amber-300 hover:border-amber-500 hover:shadow-lg transition group">
+                    <div class="flex items-center justify-between mb-4">
+                        <i class="fas fa-user-shield text-amber-700 text-3xl"></i>
+                        <i class="fas fa-arrow-right text-amber-400 group-hover:text-amber-700 transition"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-2">Staff Portal</h3>
+                    <p class="text-gray-700 text-sm">For Admin, Treasurer, and Secretary</p>
+                    <div class="mt-4 flex space-x-2">
+                        <span class="px-2 py-1 bg-red-100 text-red-800 rounded text-xs">Admin</span>
+                        <span class="px-2 py-1 bg-amber-100 text-amber-800 rounded text-xs">Treasurer</span>
+                        <span class="px-2 py-1 bg-gray-200 text-gray-800 rounded text-xs">Secretary</span>
+                    </div>
+                </div>
+
+                <!-- Member Portal Card -->
+                <div onclick="showMemberLogin()" class="cursor-pointer bg-gradient-to-br from-gray-100 to-red-50 rounded-xl p-6 border-2 border-red-300 hover:border-red-500 hover:shadow-lg transition group">
+                    <div class="flex items-center justify-between mb-4">
+                        <i class="fas fa-user text-red-700 text-3xl"></i>
+                        <i class="fas fa-arrow-right text-red-400 group-hover:text-red-700 transition"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-2">Member Portal</h3>
+                    <p class="text-gray-700 text-sm">For registered members</p>
+                    <div class="mt-4">
+                        <span class="px-2 py-1 bg-amber-100 text-amber-800 rounded text-xs">View-only access</span>
+                        <span class="live-indicator ml-2"><i class="fas fa-circle text-xs mr-1"></i> Live Updates</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-8 text-center text-sm text-gray-600">
+                <p>Default Admin: admin@babungo.org / admin123</p>
+                <p class="mt-1">Secretary records entries • Treasurer confirms payouts</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- STAFF LOGIN -->
+    <div id="staffLogin" class="fixed inset-0 bg-gradient-to-br from-gray-900 via-gray-800 to-amber-900 flex items-center justify-center z-50 hidden-section toghu-pattern">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 p-6 relative border-t-4 border-amber-600">
+            <div class="text-center mb-6">
+                <button onclick="backToSelector()" class="absolute top-4 left-4 text-gray-500 hover:text-gray-800 transition">
+                    <i class="fas fa-arrow-left text-xl"></i>
+                </button>
+                <div class="w-20 h-20 bg-gradient-to-br from-gray-800 to-amber-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-user-shield text-white text-3xl"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-900">Staff Portal</h2>
+                <p class="text-gray-700">Admin, Treasurer, or Secretary</p>
+            </div>
+            <form id="staffLoginForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-800 mb-1">Email</label>
+                    <input type="email" id="staffEmail" class="w-full px-4 py-2 border border-amber-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500" placeholder="admin@babungo.org" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-800 mb-1">Password</label>
+                    <input type="password" id="staffPassword" class="w-full px-4 py-2 border border-amber-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500" required>
+                </div>
+                <button type="submit" class="w-full bg-gradient-to-r from-gray-800 to-amber-700 text-white py-2 rounded-lg hover:from-gray-900 hover:to-amber-800 transition font-semibold shadow-md">
+                    <i class="fas fa-sign-in-alt mr-2"></i>Login
+                </button>
+            </form>
+            <div class="mt-4 text-center">
+                <button onclick="backToSelector()" class="text-amber-700 hover:text-amber-900 text-sm font-medium transition">← Back to Portal Selector</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MEMBER LOGIN -->
+    <div id="memberLogin" class="fixed inset-0 bg-gradient-to-br from-gray-900 via-gray-800 to-red-900 flex items-center justify-center z-50 hidden-section toghu-pattern">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 p-6 relative border-t-4 border-red-600">
+            <div class="text-center mb-6">
+                <button onclick="backToSelector()" class="absolute top-4 left-4 text-gray-500 hover:text-gray-800 transition">
+                    <i class="fas fa-arrow-left text-xl"></i>
+                </button>
+                <div class="w-20 h-20 bg-gradient-to-br from-gray-800 to-red-700 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-user text-white text-3xl"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-900">Member Portal</h2>
+                <p class="text-gray-700">View-only access for members</p>
+            </div>
+            <form id="memberLoginForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-800 mb-1">Gmail Address</label>
+                    <input type="email" id="memberLoginEmail" class="w-full px-4 py-2 border border-red-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500" placeholder="your@gmail.com" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-800 mb-1">Password</label>
+                    <input type="password" id="memberLoginPassword" class="w-full px-4 py-2 border border-red-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500" required>
+                </div>
+                <button type="submit" class="w-full bg-gradient-to-r from-gray-800 to-red-700 text-white py-2 rounded-lg hover:from-gray-900 hover:to-red-800 transition font-semibold shadow-md">
+                    <i class="fas fa-sign-in-alt mr-2"></i>Login
+                </button>
+            </form>
+            <div class="mt-4 text-center">
+                <button onclick="backToSelector()" class="text-red-700 hover:text-red-900 text-sm font-medium transition">← Back to Portal Selector</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- STAFF DASHBOARD -->
+    <div id="staffDashboard" class="hidden-section">
+        <!-- Header -->
+        <header class="bg-gradient-to-r from-gray-900 via-gray-800 to-amber-800 text-white shadow-lg fixed w-full z-40 border-b-4 border-amber-600">
+            <div class="flex items-center justify-between px-6 py-4">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-amber-600 rounded-full flex items-center justify-center">
+                        <i class="fas fa-users text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-lg">Babungo Njangi Group</h1>
+                        <p class="text-xs text-amber-300">Staff Portal - <span id="staffRoleDisplay">Admin</span></p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span id="staffNameDisplay" class="hidden md:inline font-medium text-amber-100"></span>
+                    <button onclick="logout()" class="hover:bg-gray-800 px-3 py-1 rounded transition border border-amber-500">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <div class="flex h-screen pt-16">
+            <aside class="w-64 bg-gray-900 shadow-lg fixed h-full overflow-y-auto z-30 border-r border-amber-700">
+                <nav class="p-4 space-y-2">
+                    <button onclick="showStaffSection('staffOverview')" class="staff-nav w-full text-left px-4 py-3 rounded-lg hover:bg-amber-900/30 text-gray-300 hover:text-amber-400 transition flex items-center space-x-3 nav-active">
+                        <i class="fas fa-tachometer-alt w-5"></i><span>Overview</span>
+                    </button>
+                    <button onclick="showStaffSection('staffMembers')" class="staff-nav w-full text-left px-4 py-3 rounded-lg hover:bg-amber-900/30 text-gray-300 hover:text-amber-400 transition flex items-center space-x-3 admin-only">
+                        <i class="fas fa-users w-5"></i><span>Members</span>
+                    </button>
+                    <button onclick="showStaffSection('staffRotations')" class="staff-nav w-full text-left px-4 py-3 rounded-lg hover:bg-amber-900/30 text-gray-300 hover:text-amber-400 transition flex items-center space-x-3">
+                        <i class="fas fa-sync-alt w-5"></i><span>Rotations</span>
+                    </button>
+                    <button onclick="showStaffSection('staffSavings')" class="staff-nav w-full text-left px-4 py-3 rounded-lg hover:bg-amber-900/30 text-gray-300 hover:text-amber-400 transition flex items-center space-x-3">
+                        <i class="fas fa-piggy-bank w-5"></i><span>Member Savings</span>
+                    </button>
+                    <button onclick="showStaffSection('staffContributions')" class="staff-nav w-full text-left px-4 py-3 rounded-lg hover:bg-amber-900/30 text-gray-300 hover:text-amber-400 transition flex items-center space-x-3">
+                        <i class="fas fa-gift w-5"></i><span>Contributions</span>
+                    </button>
+                    <button onclick="showStaffSection('staffExpenses')" class="staff-nav w-full text-left px-4 py-3 rounded-lg hover:bg-amber-900/30 text-gray-300 hover:text-amber-400 transition flex items-center space-x-3">
+                        <i class="fas fa-receipt w-5"></i><span>Expenses</span>
+                    </button>
+                    <button onclick="showStaffSection('staffLoans')" class="staff-nav w-full text-left px-4 py-3 rounded-lg hover:bg-amber-900/30 text-gray-300 hover:text-amber-400 transition flex items-center space-x-3">
+                        <i class="fas fa-hand-holding-usd w-5"></i><span>Loans</span>
+                    </button>
+                    <button onclick="showStaffSection('staffConfirmations')" class="staff-nav w-full text-left px-4 py-3 rounded-lg hover:bg-amber-900/30 text-gray-300 hover:text-amber-400 transition flex items-center space-x-3 treasurer-only">
+                        <i class="fas fa-check-double w-5"></i><span>Pending Confirmations</span>
+                        <span id="confirmationBadge" class="bg-red-600 text-white text-xs rounded-full px-2 py-0.5 hidden">0</span>
+                    </button>
+                    <button onclick="showStaffSection('staffReports')" class="staff-nav w-full text-left px-4 py-3 rounded-lg hover:bg-amber-900/30 text-gray-300 hover:text-amber-400 transition flex items-center space-x-3">
+                        <i class="fas fa-chart-bar w-5"></i><span>Reports</span>
+                    </button>
+                    <button onclick="showStaffSection('staffSettings')" class="staff-nav w-full text-left px-4 py-3 rounded-lg hover:bg-amber-900/30 text-gray-300 hover:text-amber-400 transition flex items-center space-x-3 admin-only">
+                        <i class="fas fa-cog w-5"></i><span>Settings</span>
+                    </button>
+                </nav>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="flex-1 ml-64 p-6 overflow-y-auto bg-gray-50">
+                <!-- Content sections will be loaded here -->
+                <div id="staffOverview" class="staff-section fade-in">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-6">Dashboard Overview</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                        <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-amber-500">
+                            <p class="text-gray-600 text-sm">Total Members</p>
+                            <p class="text-2xl font-bold text-gray-900" id="overviewMembers">0</p>
+                        </div>
+                        <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-amber-600">
+                            <p class="text-gray-600 text-sm">Monthly Contribution</p>
+                            <p class="text-2xl font-bold text-amber-700" id="overviewMonthlyContrib">$0</p>
+                        </div>
+                        <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-red-600">
+                            <p class="text-gray-600 text-sm">Active Rotations</p>
+                            <p class="text-2xl font-bold text-red-700" id="overviewActiveRotations">0</p>
+                        </div>
+                        <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-gray-700">
+                            <p class="text-gray-600 text-sm">Total Savings</p>
+                            <p class="text-2xl font-bold text-gray-800" id="overviewTotalSavings">$0</p>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- MEMBER DASHBOARD -->
+    <div id="memberDashboard" class="hidden-section">
+        <header class="bg-gradient-to-r from-gray-900 via-gray-800 to-red-800 text-white shadow-lg fixed w-full z-40 border-b-4 border-red-600">
+            <div class="flex items-center justify-between px-6 py-4">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-red-600 rounded-full flex items-center justify-center">
+                        <i class="fas fa-users text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-lg">Babungo Njangi Group</h1>
+                        <p class="text-xs text-red-300">Member Portal</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span id="memberNameDisplay" class="hidden md:inline font-medium text-amber-100"></span>
+                    <button onclick="logout()" class="hover:bg-gray-800 px-3 py-1 rounded transition border border-red-500">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+            </div>
+        </header>
+        <main class="pt-20 p-6 max-w-6xl mx-auto bg-gray-50 min-h-screen">
+            <div class="bg-gradient-to-r from-gray-800 to-amber-700 rounded-xl shadow-lg p-6 mb-6 text-white">
+                <h2 class="text-2xl font-bold mb-2">Welcome, <span id="memberWelcomeName">Member</span>!</h2>
+                <p class="text-amber-100">View your contributions and group financial transparency.</p>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // ==========================================
+        // SUPABASE DATA MANAGEMENT SYSTEM
+        // ==========================================
+        
+        let currentUser = null;
+        let currentPerms = {};
+        
+        const PERMISSIONS = {
+            admin: {
+                canManageMembers: true, canManageStaff: true,
+                canApproveLoans: true, canPayoutLoans: true,
+                canRecordPayback: true, canConfirmReceived: true,
+                canRecordContributions: true, canManageEvents: true,
+                canRecordExpenses: true, canManageExpenseCats: true,
+                canDelete: true, canViewReports: true, canManageSettings: true,
+                canManageRotations: true, canProcessPayouts: true,
+                canRecordRotationContrib: true,
+                canManageSavings: true,
+                canConfirmEntries: true,
+                canRecordEntries: true
+            },
+            treasurer: {
+                canManageMembers: false, canManageStaff: false,
+                canApproveLoans: false, canPayoutLoans: true,
+                canRecordPayback: false, canConfirmReceived: true,
+                canRecordContributions: false, canManageEvents: false,
+                canRecordExpenses: false, canManageExpenseCats: false,
+                canDelete: false, canViewReports: true, canManageSettings: false,
+                canManageRotations: false, canProcessPayouts: true,
+                canRecordRotationContrib: false,
+                canManageSavings: true,
+                canConfirmEntries: true,
+                canRecordEntries: false
+            },
+            secretary: {
+                canManageMembers: false, canManageStaff: false,
+                canApproveLoans: false, canPayoutLoans: false,
+                canRecordPayback: true, canConfirmReceived: false,
+                canRecordContributions: true, canManageEvents: false,
+                canRecordExpenses: true, canManageExpenseCats: false,
+                canDelete: false, canViewReports: true, canManageSettings: false,
+                canManageRotations: false, canProcessPayouts: false,
+                canRecordRotationContrib: true,
+                canManageSavings: true,
+                canConfirmEntries: false,
+                canRecordEntries: true
+            },
+            member: {
+                canViewOnly: true
+            }
+        };
+
+        // Auth Functions
+        async function signIn(email, password) {
+            const { data, error } = await supabase.auth.signInWithPassword({
+                email: email,
+                password: password
+            });
+            
+            if (error) throw error;
+            return data;
+        }
+
+        async function signOut() {
+            await supabase.auth.signOut();
+        }
+
+        async function getCurrentUser() {
+            const { data: { user } } = await supabase.auth.getUser();
+            if (!user) return null;
+            
+            const { data: profile } = await supabase
+                .from('profiles')
+                .select('*')
+                .eq('id', user.id)
+                .single();
+                
+            return profile;
+        }
+
+        // Data Loading Functions
+        async function loadOverview() {
+            try {
+                // Get counts
+                const { data: members } = await supabase
+                    .from('profiles')
+                    .select('id')
+                    .eq('role', 'member');
+                    
+                const { data: rotations } = await supabase
+                    .from('rotations')
+                    .select('id')
+                    .eq('status', 'active');
+                    
+                const { data: savings } = await supabase
+                    .from('savings')
+                    .select('balance');
+                    
+                const totalSavings = savings?.reduce((sum, s) => sum + (s.balance || 0), 0) || 0;
+                
+                document.getElementById('overviewMembers').textContent = members?.length || 0;
+                document.getElementById('overviewActiveRotations').textContent = rotations?.length || 0;
+                document.getElementById('overviewTotalSavings').textContent = formatCurrency(totalSavings);
+                
+            } catch (error) {
+                console.error('Error loading overview:', error);
+            }
+        }
+
+        // UI Functions
+        function show(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.remove('hidden-section');
+        }
+
+        function hide(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.add('hidden-section');
+        }
+
+        function showStaffLogin() {
+            hide('portalSelector');
+            show('staffLogin');
+        }
+
+        function showMemberLogin() {
+            hide('portalSelector');
+            show('memberLogin');
+        }
+
+        function backToSelector() {
+            hide('staffLogin');
+            hide('memberLogin');
+            hide('staffDashboard');
+            hide('memberDashboard');
+            show('portalSelector');
+        }
+
+        async function showStaffDashboard() {
+            hide('staffLogin');
+            hide('memberLogin');
+            hide('portalSelector');
+            hide('memberDashboard');
+            show('staffDashboard');
+            
+            currentUser = await getCurrentUser();
+            if (currentUser) {
+                document.getElementById('staffRoleDisplay').textContent = currentUser.role;
+                document.getElementById('staffNameDisplay').textContent = currentUser.name;
+                currentPerms = PERMISSIONS[currentUser.role] || {};
+                applyStaffPermissions();
+                loadOverview();
+            }
+        }
+
+        async function showMemberDashboard() {
+            hide('staffLogin');
+            hide('memberLogin');
+            hide('portalSelector');
+            hide('staffDashboard');
+            show('memberDashboard');
+            
+            currentUser = await getCurrentUser();
+            if (currentUser) {
+                document.getElementById('memberNameDisplay').textContent = currentUser.name;
+                document.getElementById('memberWelcomeName').textContent = currentUser.name;
+                currentPerms = PERMISSIONS.member;
+            }
+        }
+
+        function applyStaffPermissions() {
+            if (!currentPerms.canManageMembers) {
+                document.querySelectorAll('.admin-only').forEach(el => el.classList.add('hidden'));
+            }
+            if (!currentPerms.canConfirmEntries) {
+                document.querySelectorAll('.treasurer-only').forEach(el => el.classList.add('hidden'));
+            }
+        }
+
+        function showStaffSection(sectionId) {
+            document.querySelectorAll('.staff-section').forEach(s => s.classList.add('hidden-section'));
+            const section = document.getElementById(sectionId);
+            if (section) section.classList.remove('hidden-section');
+            
+            // Update nav
+            document.querySelectorAll('.staff-nav').forEach(n => {
+                n.classList.remove('nav-active');
+            });
+            event.currentTarget.classList.add('nav-active');
+            
+            if (sectionId === 'staffOverview') loadOverview();
+        }
+
+        async function logout() {
+            await signOut();
+            currentUser = null;
+            currentPerms = {};
+            backToSelector();
+        }
+
+        function formatCurrency(amount) {
+            return '$' + parseFloat(amount || 0).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
+        }
+
+        // Event Listeners
+        document.addEventListener('DOMContentLoaded', async function() {
+            // Check for existing session
+            const { data: { session } } = await supabase.auth.getSession();
+            if (session) {
+                const user = await getCurrentUser();
+                if (user) {
+                    currentUser = user;
+                    currentPerms = PERMISSIONS[user.role] || {};
+                    if (user.role === 'member') {
+                        showMemberDashboard();
+                    } else {
+                        showStaffDashboard();
+                    }
+                }
+            } else {
+                show('portalSelector');
+            }
+            
+            // Staff login
+            document.getElementById('staffLoginForm')?.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                const email = document.getElementById('staffEmail').value;
+                const password = document.getElementById('staffPassword').value;
+                
+                try {
+                    await signIn(email, password);
+                    showStaffDashboard();
+                } catch (error) {
+                    alert('Invalid credentials: ' + error.message);
+                }
+            });
+            
+            // Member login
+            document.getElementById('memberLoginForm')?.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                const email = document.getElementById('memberLoginEmail').value;
+                const password = document.getElementById('memberLoginPassword').value;
+                
+                try {
+                    await signIn(email, password);
+                    showMemberDashboard();
+                } catch (error) {
+                    alert('Invalid credentials: ' + error.message);
+                }
+            });
+            
+            // Realtime subscriptions
+            supabase
+                .channel('public:savings')
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'savings' }, payload => {
+                    if (currentUser?.role !== 'member') loadOverview();
+                })
+                .subscribe();
+        });
+    </script>
+</body>
+</html>
+            }
+        });
+    </script>
+</body>
+</html>
